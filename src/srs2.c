@@ -274,7 +274,7 @@ const char* SRS_HASH_BASECHARS =
     "abcdefghijklmnopqrstuvwxyz"
     "0123456789-_";
 
-static void srs_hash_create_v(srs_t* srs, int idx, char* buf, size_t nargs,
+static void srs_hash_create_v(srs_t* srs, size_t idx, char* buf, size_t nargs,
                               va_list ap)
 {
 #ifdef USE_OPENSSL
@@ -334,7 +334,7 @@ static void srs_hash_create_v(srs_t* srs, int idx, char* buf, size_t nargs,
     /* A little base64 encoding. Just a little. */
     hp = (unsigned char*)srshash;
     bp = buf;
-    for (i = 0; i < srs->hashlength; i++)
+    for (i = 0; i < srs->hashlength && i < sizeof(srshash); i++)
     {
         switch (i & 0x03)
         {
@@ -358,7 +358,6 @@ static void srs_hash_create_v(srs_t* srs, int idx, char* buf, size_t nargs,
     }
 
     *bp = '\0';
-    buf[srs->hashlength] = '\0';
 }
 
 int srs_hash_create(srs_t* srs, char* buf, size_t nargs, ...)
@@ -594,7 +593,7 @@ int srs_forward(srs_t* srs, char* buf, size_t buflen, const char* sender,
         return SRS_ENOSENDERATSIGN;
 
     len = strlen(sender);
-    if (len > 1023)
+    if (len > SRS_MAX_ADDR_LEN)
         return SRS_EBUFTOOSMALL;
 
     if (!srs->alwaysrewrite)
@@ -659,7 +658,7 @@ int srs_reverse(srs_t* srs, char* buf, size_t buflen, const char* sender)
     if (srs->noreverse)
         return SRS_ENOTREWRITTEN;
 
-    if (len > 1023)
+    if (len > SRS_MAX_ADDR_LEN)
         return SRS_EBUFTOOSMALL;
 
     if (len >= buflen)

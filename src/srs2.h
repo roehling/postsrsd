@@ -100,6 +100,8 @@ __BEGIN_DECLS
     ((strncasecmp((x), "SRS", 3) == 0) && (strchr("01", (x)[3]) != NULL) \
      && (strchr("-+=", (x)[4]) != NULL))
 
+#define SRS_MAX_ADDR_LEN 1023
+
 typedef void* (*srs_malloc_t)(size_t);
 typedef void* (*srs_realloc_t)(void*, size_t);
 typedef void (*srs_free_t)(void*);
