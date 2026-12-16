@@ -110,13 +110,13 @@ typedef struct _srs_t
 {
     /* Rewriting parameters */
     char** secrets;
-    int numsecrets;
+    size_t numsecrets;
     char separator;
 
     /* Security parameters */
     int maxage; /* Maximum allowed age in seconds */
-    int hashlength;
-    int hashmin;
+    size_t hashlength;
+    size_t hashmin;
 
     /* Behaviour parameters */
     srs_bool alwaysrewrite; /* Rewrite even into same domain? */
@@ -132,15 +132,15 @@ int srs_set_malloc(srs_malloc_t m, srs_realloc_t r, srs_free_t f);
 srs_t* srs_new();
 void srs_init(srs_t* srs);
 void srs_free(srs_t* srs);
-int srs_forward(srs_t* srs, char* buf, unsigned buflen, const char* sender,
+int srs_forward(srs_t* srs, char* buf, size_t buflen, const char* sender,
                 const char* alias);
 int srs_forward_alloc(srs_t* srs, char** sptr, const char* sender,
                       const char* alias);
-int srs_reverse(srs_t* srs, char* buf, unsigned buflen, const char* sender);
+int srs_reverse(srs_t* srs, char* buf, size_t buflen, const char* sender);
 int srs_reverse_alloc(srs_t* srs, char** sptr, const char* sender);
 const char* srs_strerror(int code);
 int srs_add_secret(srs_t* srs, const char* secret);
-const char* srs_get_secret(srs_t* srs, int idx);
+const char* srs_get_secret(srs_t* srs, size_t idx);
 /* You probably shouldn't call these. */
 int srs_timestamp_create(srs_t* srs, char* buf, time_t now);
 int srs_timestamp_check(srs_t* srs, const char* stamp);
@@ -152,8 +152,8 @@ int srs_timestamp_check(srs_t* srs, const char* stamp);
 SRS_PARAM_DECLARE(alwaysrewrite, srs_bool)
 SRS_PARAM_DECLARE(separator, char)
 SRS_PARAM_DECLARE(maxage, int)
-SRS_PARAM_DECLARE(hashlength, int)
-SRS_PARAM_DECLARE(hashmin, int)
+SRS_PARAM_DECLARE(hashlength, size_t)
+SRS_PARAM_DECLARE(hashmin, size_t)
 SRS_PARAM_DECLARE(noforward, srs_bool)
 SRS_PARAM_DECLARE(noreverse, srs_bool)
 

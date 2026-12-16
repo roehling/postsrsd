@@ -144,7 +144,7 @@ void srs_init(srs_t* srs)
 
 void srs_free(srs_t* srs)
 {
-    int i;
+    size_t i;
     for (i = 0; i < srs->numsecrets; i++)
     {
         memory_scrub(srs->secrets[i], strlen(srs->secrets[i]));
@@ -160,7 +160,7 @@ int srs_add_secret(srs_t* srs, const char* secret)
     char* copy_of_secret = strdup(secret);
     if (copy_of_secret == NULL)
         return SRS_EOUTOFMEMORY;
-    int newlen = (srs->numsecrets + 1) * sizeof(char*);
+    size_t newlen = (srs->numsecrets + 1) * sizeof(char*);
     char** newsecrets = srs_f_realloc(srs->secrets, newlen);
     if (newsecrets == NULL)
     {
@@ -173,7 +173,7 @@ int srs_add_secret(srs_t* srs, const char* secret)
     return SRS_SUCCESS;
 }
 
-const char* srs_get_secret(srs_t* srs, int idx)
+const char* srs_get_secret(srs_t* srs, size_t idx)
 {
     if (idx < srs->numsecrets)
         return srs->secrets[idx];
@@ -206,8 +206,8 @@ char srs_get_separator(srs_t* srs)
 
 SRS_PARAM_DEFINE(maxage, int)
 /* XXX Check hashlength >= hashmin */
-SRS_PARAM_DEFINE(hashlength, int)
-SRS_PARAM_DEFINE(hashmin, int)
+SRS_PARAM_DEFINE(hashlength, size_t)
+SRS_PARAM_DEFINE(hashmin, size_t)
 SRS_PARAM_DEFINE(alwaysrewrite, srs_bool)
 SRS_PARAM_DEFINE(noforward, srs_bool)
 SRS_PARAM_DEFINE(noreverse, srs_bool)
@@ -274,7 +274,7 @@ const char* SRS_HASH_BASECHARS =
     "abcdefghijklmnopqrstuvwxyz"
     "0123456789-_";
 
-static void srs_hash_create_v(srs_t* srs, int idx, char* buf, int nargs,
+static void srs_hash_create_v(srs_t* srs, int idx, char* buf, size_t nargs,
                               va_list ap)
 {
 #ifdef USE_OPENSSL
@@ -287,11 +287,10 @@ static void srs_hash_create_v(srs_t* srs, int idx, char* buf, int nargs,
 #endif
     char* secret;
     char* data;
-    int len;
+    size_t remaining;
     unsigned char* hp;
     char* bp;
-    int i;
-    int j;
+    size_t i, j;
 
     secret = srs->secrets[idx];
 
@@ -305,20 +304,22 @@ static void srs_hash_create_v(srs_t* srs, int idx, char* buf, int nargs,
     for (i = 0; i < nargs; i++)
     {
         data = va_arg(ap, char*);
-        len = strlen(data);
-        char lcdata[len + 1];
-        for (j = 0; j < len; j++)
+        remaining = strlen(data);
+        char lcbuf[64];
+        while (remaining > 0)
         {
-            if (isupper((unsigned char)data[j]))
-                lcdata[j] = tolower((unsigned char)data[j]);
-            else
-                lcdata[j] = data[j];
-        }
+            const size_t n =
+                remaining < sizeof(lcbuf) ? remaining : sizeof(lcbuf);
+            for (j = 0; j < n; j++)
+                lcbuf[j] = tolower((unsigned char)data[j]);
 #ifdef USE_OPENSSL
-        HMAC_Update(&ctx, lcdata, len);
+            HMAC_Update(&ctx, lcbuf, n);
 #else
-        srs_hmac_update(&ctx, lcdata, len);
+            srs_hmac_update(&ctx, lcbuf, n);
 #endif
+            data += n;
+            remaining -= n;
+        }
     }
 
 #ifdef USE_OPENSSL
@@ -360,7 +361,7 @@ static void srs_hash_create_v(srs_t* srs, int idx, char* buf, int nargs,
     buf[srs->hashlength] = '\0';
 }
 
-int srs_hash_create(srs_t* srs, char* buf, int nargs, ...)
+int srs_hash_create(srs_t* srs, char* buf, size_t nargs, ...)
 {
     va_list ap;
 
@@ -378,11 +379,10 @@ int srs_hash_create(srs_t* srs, char* buf, int nargs, ...)
     return SRS_SUCCESS;
 }
 
-int srs_hash_check(srs_t* srs, char* hash, int nargs, ...)
+int srs_hash_check(srs_t* srs, char* hash, size_t nargs, ...)
 {
     va_list ap;
-    int len;
-    int i;
+    size_t len, i;
 
     len = strlen(hash);
     if (len < srs->hashmin)
@@ -405,11 +405,11 @@ int srs_hash_check(srs_t* srs, char* hash, int nargs, ...)
     return SRS_EHASHINVALID;
 }
 
-int srs_compile_shortcut(srs_t* srs, char* buf, int buflen, char* sendhost,
+int srs_compile_shortcut(srs_t* srs, char* buf, size_t buflen, char* sendhost,
                          char* senduser, const char* aliashost)
 {
     char srsstamp[SRS_TIME_SIZE + 1];
-    int len;
+    size_t len;
     int ret;
 
     /* This never happens if we get called from guarded() */
@@ -444,12 +444,12 @@ int srs_compile_shortcut(srs_t* srs, char* buf, int buflen, char* sendhost,
     return SRS_SUCCESS;
 }
 
-int srs_compile_guarded(srs_t* srs, char* buf, int buflen, char* sendhost,
+int srs_compile_guarded(srs_t* srs, char* buf, size_t buflen, char* sendhost,
                         char* senduser, const char* aliashost)
 {
     char* srshost;
     char* srsuser;
-    int len;
+    size_t len;
     int ret;
 
     if ((strncasecmp(senduser, SRS1TAG, 4) == 0)
@@ -505,7 +505,7 @@ int srs_compile_guarded(srs_t* srs, char* buf, int buflen, char* sendhost,
     return SRS_SUCCESS;
 }
 
-int srs_parse_shortcut(srs_t* srs, char* buf, unsigned buflen, char* senduser)
+int srs_parse_shortcut(srs_t* srs, char* buf, size_t buflen, char* senduser)
 {
     char* srshash;
     char* srsstamp;
@@ -543,7 +543,7 @@ int srs_parse_shortcut(srs_t* srs, char* buf, unsigned buflen, char* senduser)
     return SRS_ENOTSRSADDRESS;
 }
 
-int srs_parse_guarded(srs_t* srs, char* buf, int buflen, char* senduser)
+int srs_parse_guarded(srs_t* srs, char* buf, size_t buflen, char* senduser)
 {
     char* srshash;
     char* srshost;
@@ -575,7 +575,7 @@ int srs_parse_guarded(srs_t* srs, char* buf, int buflen, char* senduser)
     }
 }
 
-int srs_forward(srs_t* srs, char* buf, unsigned buflen, const char* sender,
+int srs_forward(srs_t* srs, char* buf, size_t buflen, const char* sender,
                 const char* alias)
 {
     char* sendhost;
@@ -594,6 +594,8 @@ int srs_forward(srs_t* srs, char* buf, unsigned buflen, const char* sender,
         return SRS_ENOSENDERATSIGN;
 
     len = strlen(sender);
+    if (len > 1023)
+        return SRS_EBUFTOOSMALL;
 
     if (!srs->alwaysrewrite)
     {
@@ -644,7 +646,7 @@ int srs_forward_alloc(srs_t* srs, char** sptr, const char* sender,
     return ret;
 }
 
-int srs_reverse(srs_t* srs, char* buf, unsigned buflen, const char* sender)
+int srs_reverse(srs_t* srs, char* buf, size_t buflen, const char* sender)
 {
     char* tmp;
     unsigned len = strlen(sender);
@@ -656,6 +658,9 @@ int srs_reverse(srs_t* srs, char* buf, unsigned buflen, const char* sender)
 
     if (srs->noreverse)
         return SRS_ENOTREWRITTEN;
+
+    if (len > 1023)
+        return SRS_EBUFTOOSMALL;
 
     if (len >= buflen)
         return SRS_EBUFTOOSMALL;
