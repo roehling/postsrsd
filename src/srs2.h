@@ -75,6 +75,7 @@ __BEGIN_DECLS
 #define SRS_ENOSECRETS        (SRS_ERRTYPE_CONFIG | 1)
 #define SRS_ESEPARATORINVALID (SRS_ERRTYPE_CONFIG | 2)
 #define SRS_EOUTOFMEMORY      (SRS_ERRTYPE_CONFIG | 3)
+#define SRS_EPARAMRANGE       (SRS_ERRTYPE_CONFIG | 4)
 
 #define SRS_ENOSENDERATSIGN (SRS_ERRTYPE_INPUT | 1)
 #define SRS_EBUFTOOSMALL    (SRS_ERRTYPE_INPUT | 2)
@@ -147,6 +148,8 @@ const char* srs_get_secret(srs_t* srs, size_t idx);
 int srs_timestamp_create(srs_t* srs, char* buf, time_t now);
 int srs_timestamp_check(srs_t* srs, const char* stamp);
 
+int srs_set_hash(srs_t* srs, size_t hashlength, size_t hashmin);
+
 #define SRS_PARAM_DECLARE(n, t)           \
     int srs_set_##n(srs_t* srs, t value); \
     t srs_get_##n(srs_t* srs);
@@ -154,8 +157,6 @@ int srs_timestamp_check(srs_t* srs, const char* stamp);
 SRS_PARAM_DECLARE(alwaysrewrite, srs_bool)
 SRS_PARAM_DECLARE(separator, char)
 SRS_PARAM_DECLARE(maxage, int)
-SRS_PARAM_DECLARE(hashlength, size_t)
-SRS_PARAM_DECLARE(hashmin, size_t)
 SRS_PARAM_DECLARE(noforward, srs_bool)
 SRS_PARAM_DECLARE(noreverse, srs_bool)
 

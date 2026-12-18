@@ -84,6 +84,8 @@ const char* srs_strerror(int code)
             return "Invalid separator suggested.";
         case SRS_EOUTOFMEMORY:
             return "Out of memory.";
+        case SRS_EPARAMRANGE:
+            return "Parameter out of range.";
 
         /* Input errors */
         case SRS_ENOSENDERATSIGN:
@@ -180,16 +182,22 @@ const char* srs_get_secret(srs_t* srs, size_t idx)
     return NULL;
 }
 
-#define SRS_PARAM_DEFINE(n, t)           \
+#define SRS_PARAM_GETTER(n, t) \
+    t srs_get##n(srs_t* srs)   \
+    {                          \
+        return srs->n;         \
+    }
+
+#define SRS_PARAM_SETTER(n, t)           \
     int srs_set_##n(srs_t* srs, t value) \
     {                                    \
         srs->n = value;                  \
         return SRS_SUCCESS;              \
-    }                                    \
-    t srs_get_##n(srs_t* srs)            \
-    {                                    \
-        return srs->n;                   \
     }
+
+#define SRS_PARAM_DEFINE(n, t) \
+    SRS_PARAM_GETTER(n, t)     \
+    SRS_PARAM_SETTER(n, t)
 
 int srs_set_separator(srs_t* srs, char value)
 {
@@ -199,15 +207,19 @@ int srs_set_separator(srs_t* srs, char value)
     return SRS_SUCCESS;
 }
 
-char srs_get_separator(srs_t* srs)
+int srs_set_hash(srs_t* srs, size_t hashlength, size_t hashmin)
 {
-    return srs->separator;
+    if (hashlength < 1 || hashlength > SHA_DIGESTSIZE || hashmin > hashlength)
+        return SRS_EPARAMRANGE;
+    srs->hashlength = hashlength;
+    srs->hashmin = hashmin;
+    return SRS_SUCCESS;
 }
 
+SRS_PARAM_GETTER(separator, char)
+SRS_PARAM_GETTER(hashmin, size_t)
+SRS_PARAM_GETTER(hashlength, size_t)
 SRS_PARAM_DEFINE(maxage, int)
-/* XXX Check hashlength >= hashmin */
-SRS_PARAM_DEFINE(hashlength, size_t)
-SRS_PARAM_DEFINE(hashmin, size_t)
 SRS_PARAM_DEFINE(alwaysrewrite, srs_bool)
 SRS_PARAM_DEFINE(noforward, srs_bool)
 SRS_PARAM_DEFINE(noreverse, srs_bool)

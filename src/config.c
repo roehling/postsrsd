@@ -18,6 +18,7 @@
 #include "config.h"
 
 #include "postsrsd_build_config.h"
+#include "sha1.h"
 #include "util.h"
 
 #include <ctype.h>
@@ -71,7 +72,7 @@ static int validate_uint(cfg_t* cfg, cfg_opt_t* opt)
 static int validate_hash_size(cfg_t* cfg, cfg_opt_t* opt)
 {
     int value = cfg_opt_getnint(opt, cfg_opt_size(opt) - 1);
-    if (value < 1 || value > 20)
+    if (value < 1 || value > SHA_DIGESTSIZE)
     {
         cfg_error(cfg, "option '%s' must be between 1 and 20 inclusive.",
                   cfg_opt_name(opt));
@@ -308,8 +309,9 @@ srs_t* srs_from_config(cfg_t* cfg)
     }
     srs_t* srs = srs_new();
     srs_set_alwaysrewrite(srs, cfg_getbool(cfg, "always-rewrite"));
-    srs_set_hashlength(srs, hash_length);
-    srs_set_hashmin(srs, hash_minimum);
+    /* We ignore the return values of the following setters because the
+     * configuration values have been validated already */
+    srs_set_hash(srs, hash_length, hash_minimum);
     srs_set_separator(srs, cfg_getstr(cfg, "separator")[0]);
     char* secrets_file = cfg_getstr(cfg, "secrets-file");
     if (NONEMPTY_STRING(secrets_file))
