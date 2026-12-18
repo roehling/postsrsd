@@ -257,6 +257,8 @@ struct domain_set
 domain_set_t* domain_set_create(void)
 {
     domain_set_t* D = malloc(sizeof(struct domain_set));
+    if (D == NULL)
+        return NULL;
     for (unsigned i = 0; i < sizeof(D->c) / sizeof(D->c[0]); ++i)
         D->c[i] = NULL;
     D->s = NULL;
@@ -295,12 +297,14 @@ static bool walk_domain_set(domain_set_t* D, char* domain, int flags)
         else if (ch == '-')
             ch = 36;
         else
-            return 0;
+            return false;
         if (D->c[ch] == NULL)
         {
             if (!(flags & DOMAIN_SET_ADD))
-                return 0;
+                return false;
             D->c[ch] = domain_set_create();
+            if (D->c[ch] == NULL)
+                return false;
         }
         D = D->c[ch];
     }
@@ -309,11 +313,13 @@ static bool walk_domain_set(domain_set_t* D, char* domain, int flags)
         if (D->s == NULL)
         {
             if (!(flags & DOMAIN_SET_ADD))
-                return 0;
+                return false;
             D->s = domain_set_create();
+            if (D->s == NULL)
+                return false;
         }
         if (D->s->m && (flags & DOMAIN_SET_PARENTS_MATCH))
-            return 1;
+            return true;
         return walk_domain_set(D->s, domain, flags);
     }
     bool result = D->m;
@@ -386,7 +392,7 @@ bool pid_set_add(pid_set_t* P, pid_t pid)
             P->entries = malloc(16 * sizeof(pid_t));
             if (P->entries == NULL)
                 return false;
-            P->capacity = 4;
+            P->capacity = 16;
         }
         else
         {
@@ -448,7 +454,10 @@ void pid_set_wait(pid_set_t* P)
     {
         int status;
         pid_t pid = wait(&status);
-        pid_set_remove(P, pid);
+        if (pid > 0)
+            pid_set_remove(P, pid);
+        if (pid < 0 && errno == ECHILD)
+            P->size = 0;
     }
 }
 
@@ -817,6 +826,8 @@ bool file_watch_if_modified(file_watch_t* W, const char* path,
     {
         entry =
             (struct file_watch_entry*)malloc(sizeof(struct file_watch_entry));
+        if (entry == NULL)
+            return false;
         entry->path = strndup(path, slash - path);
         entry->wd = inotify_add_watch(W->fd, entry->path, IN_MOVE | IN_CREATE);
         entry->mask = IN_CLOSE_WRITE | IN_DELETE_SELF | IN_MODIFY;

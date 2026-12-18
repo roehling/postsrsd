@@ -127,6 +127,8 @@ const char* srs_strerror(int code)
 srs_t* srs_new(void)
 {
     srs_t* srs = (srs_t*)srs_f_malloc(sizeof(srs_t));
+    if (srs == NULL)
+        return NULL;
     srs_init(srs);
     return srs;
 }

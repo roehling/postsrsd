@@ -72,7 +72,7 @@
 #define MILTER_DO_REPLBODY    'b'
 #define MILTER_DO_CHGFROM     'e'
 #define MILTER_DO_ADDHEADER   'h'
-#define MILTER_DO_INSHEADER   'h'
+#define MILTER_DO_INSHEADER   'i'
 #define MILTER_DO_CHGHEADER   'm'
 #define MILTER_DO_QUARANTINE  'q'
 #define MILTER_DO_PROGRESS    'p'

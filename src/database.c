@@ -275,7 +275,7 @@ database_t* database_connect(const char* uri, bool create_if_not_exist)
     MAYBE_UNUSED(create_if_not_exist);
     if (NULL_OR_EMPTY_STRING(uri))
     {
-        log_error("not database uri configured");
+        log_error("no database uri configured");
         return NULL;
     }
 #ifdef WITH_SQLITE

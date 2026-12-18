@@ -127,8 +127,9 @@ void log_warn(const char* fmt, ...)
     ATTRIBUTE(format(printf, 1, 2));  // flawfinder: ignore
 void log_error(const char* fmt, ...)
     ATTRIBUTE(format(printf, 1, 2));  // flawfinder: ignore
-void log_perror(int errno, const char* prefix);
-void log_fatal(const char* fmt, ...) ATTRIBUTE(noreturn);
+void log_perror(int err, const char* prefix);
+void log_fatal(const char* fmt, ...) ATTRIBUTE(noreturn)
+    ATTRIBUTE(format(printf, 1, 2));  // flawfinder: ignore
 
 bool sd_notify(const char* fmt, ...)
     ATTRIBUTE(format(printf, 1, 2));  // flawfinder: ignore

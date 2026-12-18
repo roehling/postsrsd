@@ -386,6 +386,11 @@ bool srs_domains_from_config(cfg_t* cfg, char** srs_domain,
     *local_domains = domain_set_create();
     char* domain;
     domain = cfg_getstr(cfg, "srs-domain");
+    if (*local_domains == NULL)
+    {
+        log_error("cannot allocate local domain set");
+        return false;
+    }
     if (NONEMPTY_STRING(domain))
         *srs_domain = strdup(domain[0] == '.' ? domain + 1 : domain);
     unsigned ndomains = cfg_size(cfg, "domains");
