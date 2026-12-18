@@ -19,7 +19,7 @@
 
 #include <check.h>
 
-srs_t* create_srs_t()
+static srs_t* create_srs_t(void)
 {
     srs_t* srs = srs_new();
     srs->faketime = 1577836860; /* 2020-01-01 00:01:00 UTC */

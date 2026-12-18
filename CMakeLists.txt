@@ -356,7 +356,9 @@ configure_file(
 )
 
 if(DEVELOPER_BUILD AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    add_compile_options(-Wall -Wextra -Werror)
+    add_compile_options(
+        -Wall -Wextra -Werror -Wmissing-prototypes -Wstrict-prototypes
+    )
 endif()
 
 add_executable(

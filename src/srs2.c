@@ -35,7 +35,7 @@ static srs_malloc_t srs_f_malloc = malloc;
 static srs_realloc_t srs_f_realloc = realloc;
 static srs_free_t srs_f_free = free;
 
-int base64_equivalent(const char* s1, const char* s2, size_t length)
+static int base64_equivalent(const char* s1, const char* s2, size_t length)
 {
     static const int TRANSLATION_START = 43;
     static const char TRANSLATION[] = {
@@ -124,7 +124,7 @@ const char* srs_strerror(int code)
     }
 }
 
-srs_t* srs_new()
+srs_t* srs_new(void)
 {
     srs_t* srs = (srs_t*)srs_f_malloc(sizeof(srs_t));
     srs_init(srs);
@@ -351,7 +351,7 @@ static void srs_hash_create_v(srs_t* srs, size_t idx, char* buf, size_t nargs,
     *bp = '\0';
 }
 
-int srs_hash_create(srs_t* srs, char* buf, size_t nargs, ...)
+static int srs_hash_create(srs_t* srs, char* buf, size_t nargs, ...)
 {
     va_list ap;
 
@@ -369,7 +369,7 @@ int srs_hash_create(srs_t* srs, char* buf, size_t nargs, ...)
     return SRS_SUCCESS;
 }
 
-int srs_hash_check(srs_t* srs, char* hash, size_t nargs, ...)
+static int srs_hash_check(srs_t* srs, char* hash, size_t nargs, ...)
 {
     va_list ap;
     size_t len, i;
@@ -395,8 +395,9 @@ int srs_hash_check(srs_t* srs, char* hash, size_t nargs, ...)
     return SRS_EHASHINVALID;
 }
 
-int srs_compile_shortcut(srs_t* srs, char* buf, size_t buflen, char* sendhost,
-                         char* senduser, const char* aliashost)
+static int srs_compile_shortcut(srs_t* srs, char* buf, size_t buflen,
+                                char* sendhost, char* senduser,
+                                const char* aliashost)
 {
     char srsstamp[SRS_TIME_SIZE + 1];
     size_t len;
@@ -434,8 +435,9 @@ int srs_compile_shortcut(srs_t* srs, char* buf, size_t buflen, char* sendhost,
     return SRS_SUCCESS;
 }
 
-int srs_compile_guarded(srs_t* srs, char* buf, size_t buflen, char* sendhost,
-                        char* senduser, const char* aliashost)
+static int srs_compile_guarded(srs_t* srs, char* buf, size_t buflen,
+                               char* sendhost, char* senduser,
+                               const char* aliashost)
 {
     char* srshost;
     char* srsuser;
@@ -495,7 +497,8 @@ int srs_compile_guarded(srs_t* srs, char* buf, size_t buflen, char* sendhost,
     return SRS_SUCCESS;
 }
 
-int srs_parse_shortcut(srs_t* srs, char* buf, size_t buflen, char* senduser)
+static int srs_parse_shortcut(srs_t* srs, char* buf, size_t buflen,
+                              char* senduser)
 {
     char* srshash;
     char* srsstamp;
@@ -533,7 +536,8 @@ int srs_parse_shortcut(srs_t* srs, char* buf, size_t buflen, char* senduser)
     return SRS_ENOTSRSADDRESS;
 }
 
-int srs_parse_guarded(srs_t* srs, char* buf, size_t buflen, char* senduser)
+static int srs_parse_guarded(srs_t* srs, char* buf, size_t buflen,
+                             char* senduser)
 {
     char* srshash;
     char* srshost;

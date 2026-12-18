@@ -132,7 +132,7 @@ static int validate_unprivileged_user(cfg_t* cfg, cfg_opt_t* opt)
     return 0;
 }
 
-static void show_help()
+static void show_help(void)
 {
     puts(
         "PostSRSd - Sender Rewriting Scheme daemon for Postfix\n"
@@ -168,7 +168,7 @@ static void show_help()
     );
 }
 
-cfg_t* config_defaults()
+cfg_t* config_defaults(void)
 {
     static cfg_opt_t opts[] = {
         CFG_STR("srs-domain", NULL, CFGF_NODEFAULT),

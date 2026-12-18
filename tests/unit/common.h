@@ -20,7 +20,7 @@
 #include <stdlib.h>
 
 #define BEGIN_TEST_SUITE(suite)               \
-    static Suite* suite##_suite()             \
+    static Suite* suite##_suite(void)         \
     {                                         \
         Suite* ts = suite_create(#suite);     \
         TCase* tcase = tcase_create("tcase"); \
@@ -43,7 +43,7 @@
     }
 
 #define TEST_MAIN(suite)                                           \
-    int main()                                                     \
+    int main(void)                                                 \
     {                                                              \
         Suite* s = suite##_suite();                                \
         SRunner* sr = srunner_create(s);                           \

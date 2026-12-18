@@ -132,7 +132,7 @@ typedef struct _srs_t
 
 /* Interface */
 int srs_set_malloc(srs_malloc_t m, srs_realloc_t r, srs_free_t f);
-srs_t* srs_new();
+srs_t* srs_new(void);
 void srs_init(srs_t* srs);
 void srs_free(srs_t* srs);
 int srs_forward(srs_t* srs, char* buf, size_t buflen, const char* sender,
@@ -150,10 +150,16 @@ int srs_timestamp_check(srs_t* srs, const char* stamp);
 
 int srs_set_hash(srs_t* srs, size_t hashlength, size_t hashmin);
 
-#define SRS_PARAM_DECLARE(n, t)           \
-    int srs_set_##n(srs_t* srs, t value); \
-    t srs_get_##n(srs_t* srs);
+#define SRS_PARAM_DECLARE_GETTER(n, t) t srs_get_##n(srs_t* srs);
 
+#define SRS_PARAM_DECLARE_SETTER(n, t) int srs_set_##n(srs_t* srs, t value);
+
+#define SRS_PARAM_DECLARE(n, t)    \
+    SRS_PARAM_DECLARE_GETTER(n, t) \
+    SRS_PARAM_DECLARE_SETTER(n, t)
+
+SRS_PARAM_DECLARE_GETTER(hashmin, size_t)
+SRS_PARAM_DECLARE_GETTER(hashlength, size_t)
 SRS_PARAM_DECLARE(alwaysrewrite, srs_bool)
 SRS_PARAM_DECLARE(separator, char)
 SRS_PARAM_DECLARE(maxage, int)

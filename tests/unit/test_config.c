@@ -24,7 +24,7 @@
 static char pwd[500];
 static char tmpdir[sizeof(pwd) + 7];
 
-void setup_fs()
+static void setup_fs(void)
 {
     ck_assert_ptr_nonnull(getcwd(pwd, sizeof(pwd)));
     strcpy(tmpdir, pwd);
@@ -33,7 +33,7 @@ void setup_fs()
     ck_assert_int_eq(chdir(tmpdir), 0);
 }
 
-void teardown_fs()
+static void teardown_fs(void)
 {
     ck_assert_int_eq(chdir(pwd), 0);
     ck_assert_int_eq(rmdir(tmpdir), 0);

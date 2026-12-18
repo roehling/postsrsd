@@ -254,7 +254,7 @@ struct domain_set
 #define DOMAIN_SET_ADD           1
 #define DOMAIN_SET_PARENTS_MATCH 2
 
-domain_set_t* domain_set_create()
+domain_set_t* domain_set_create(void)
 {
     domain_set_t* D = malloc(sizeof(struct domain_set));
     for (unsigned i = 0; i < sizeof(D->c) / sizeof(D->c[0]); ++i)
@@ -351,7 +351,7 @@ struct pid_set
     pid_t* entries;
 };
 
-pid_set_t* pid_set_create()
+pid_set_t* pid_set_create(void)
 {
     pid_set_t* P = malloc(sizeof(pid_set_t));
     if (P != NULL)
@@ -466,7 +466,7 @@ struct list
     void** entries;
 };
 
-list_t* list_create()
+list_t* list_create(void)
 {
     list_t* L = malloc(sizeof(list_t));
     if (L != NULL)
@@ -668,7 +668,7 @@ static void file_watch__delete_entry(void* value)
     free(entry);
 }
 
-file_watch_t* file_watch_create()
+file_watch_t* file_watch_create(void)
 {
 #ifdef HAVE_SYS_INOTIFY_H
     file_watch_t* W = malloc(sizeof(file_watch_t));
@@ -898,7 +898,7 @@ static void vlog(enum log_priority prio, const char* fmt, va_list ap)
     }
 }
 
-void log_enable_syslog()
+void log_enable_syslog(void)
 {
     if (!use_syslog)
     {
@@ -910,7 +910,7 @@ void log_enable_syslog()
     }
 }
 
-void log_disable_syslog()
+void log_disable_syslog(void)
 {
     if (use_syslog)
     {
@@ -1046,7 +1046,7 @@ bool sd_notify(const char* fmt, ...)
     return true;
 }
 
-sandbox_t* sandbox_init()
+sandbox_t* sandbox_init(void)
 {
 #ifdef WITH_SECCOMP
     scmp_filter_ctx scmp_ctx;

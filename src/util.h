@@ -67,14 +67,14 @@ void lock_release(const char* path, int fd);
 bool read_all(int fd, void* buffer, size_t size);
 bool writev_all(int fd, struct iovec* iov, size_t numv);
 
-domain_set_t* domain_set_create();
+domain_set_t* domain_set_create(void);
 bool domain_set_add(domain_set_t* D, const char* domain);
 bool domain_set_contains(domain_set_t* D, const char* domain);
 void domain_set_destroy(domain_set_t* D);
 
 void memory_scrub(void* data, size_t length);
 
-pid_set_t* pid_set_create();
+pid_set_t* pid_set_create(void);
 size_t pid_set_size(pid_set_t* P);
 bool pid_set_add(pid_set_t* P, pid_t pid);
 bool pid_set_remove(pid_set_t* P, pid_t pid);
@@ -82,7 +82,7 @@ bool pid_set_kill(pid_set_t* P, int signal);
 void pid_set_wait(pid_set_t* P);
 void pid_set_destroy(pid_set_t* P);
 
-list_t* list_create();
+list_t* list_create(void);
 void* list_get(list_t* L, size_t i);
 int list_find(list_t* L, list_compare_t compare, const void* value);
 bool list_append(list_t* L, void* entry);
@@ -96,13 +96,14 @@ size_t list_remove_if_value(list_t* L, list_compare_t compare,
 void list_clear(list_t* L, list_deleter_t deleter);
 void list_destroy(list_t* L, list_deleter_t deleter);
 
-file_watch_t* file_watch_create();
+file_watch_t* file_watch_create(void);
 int file_watch_poll_fd(file_watch_t* W);
 size_t file_watch_prepare_poll(file_watch_t* W, struct pollfd* pollfds,
                                size_t max_fds);
 void file_watch_process_events(file_watch_t* W);
 bool file_watch_if_modified(file_watch_t* W, const char* path,
                             file_watch_cb_t callback);
+bool file_watch_remove(file_watch_t* W, int wd);
 void file_watch_destroy(file_watch_t* W);
 
 char* endpoint_for_redis(const char* s, int* port);
@@ -115,8 +116,8 @@ enum log_priority
     LogError,
 };
 
-void log_enable_syslog();
-void log_disable_syslog();
+void log_enable_syslog(void);
+void log_disable_syslog(void);
 void log_set_verbosity(enum log_priority prio);
 void log_debug(const char* fmt, ...)
     ATTRIBUTE(format(printf, 1, 2));  // flawfinder: ignore
@@ -135,7 +136,7 @@ bool sd_notify(const char* fmt, ...)
 struct sandbox;
 typedef struct sandbox sandbox_t;
 
-sandbox_t* sandbox_init();
+sandbox_t* sandbox_init(void);
 bool sandbox_allow_database(sandbox_t* sandbox);
 bool sandbox_enable(sandbox_t* sandbox);
 void sandbox_release(sandbox_t* sandbox);
