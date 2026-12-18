@@ -79,7 +79,7 @@ void fuzz_client(network_client_t client, const uint8_t* data, size_t size)
         postsrsd_t* state = fuzz_state_create();
         if (state == NULL)
             _exit(1);
-        handle_socketmap_client(state, fds[1]);
+        client(state, fds[1]);
         fuzz_state_destroy(state);
         close(fds[1]);
         _exit(0);
