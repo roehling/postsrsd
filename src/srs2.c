@@ -183,7 +183,7 @@ const char* srs_get_secret(srs_t* srs, size_t idx)
 }
 
 #define SRS_PARAM_GETTER(n, t) \
-    t srs_get##n(srs_t* srs)   \
+    t srs_get_##n(srs_t* srs)  \
     {                          \
         return srs->n;         \
     }
@@ -209,7 +209,7 @@ int srs_set_separator(srs_t* srs, char value)
 
 int srs_set_hash(srs_t* srs, size_t hashlength, size_t hashmin)
 {
-    if (hashlength < 1 || hashlength > SHA_DIGESTSIZE || hashmin > hashlength)
+    if (hashmin < 1 || hashlength > SHA_DIGESTSIZE || hashmin > hashlength)
         return SRS_EPARAMRANGE;
     srs->hashlength = hashlength;
     srs->hashmin = hashmin;
