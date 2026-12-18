@@ -103,6 +103,7 @@ START_TEST(netstring_io_test)
     char template[] = "netstring.XXXXXX";
     int f = mkstemp(template);
     ck_assert_int_ge(f, 0);
+    unlink(template);
 
     written = netstring_write(f, "PostSRSd", 8);
     ck_assert_int_eq(written, 11);

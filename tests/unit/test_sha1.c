@@ -81,6 +81,7 @@ START_TEST(hmac_sha1_test_vectors)
                      "\x78\x08\xbb\xff\x1a\x91",
                      20);
 }
+END_TEST
 
 BEGIN_TEST_SUITE(sha1)
 ADD_TEST(sha1_test_vectors)

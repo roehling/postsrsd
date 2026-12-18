@@ -50,14 +50,14 @@ def mf_eom(sock_stream: SockStream) -> tuple[bytes, str | None, list[str] | None
         if code == b"+":
             new_rcpt = data[1:-1].decode()
             if new_rcpt[0] == "<" and new_rcpt[-1] == ">":
-                new_rcpt = new_rcpt[1:-2]
+                new_rcpt = new_rcpt[1:-1]
             if new_rcpts is None:
                 new_rcpts = list()
             new_rcpts.append(new_rcpt)
         if code == b"e":
             new_from = data[1:-1].decode()
             if new_from[0] == "<" and new_from[-1] == ">":
-                new_from = new_from[1:-2]
+                new_from = new_from[1:-1]
         data = milter_read(sock_stream)
         code = data[:1]
     return code, new_from, new_rcpts

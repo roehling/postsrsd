@@ -181,7 +181,7 @@ class PostSRSd:
                             self._notify_cv.notify()
                 except TimeoutError:
                     pass
-        except OSError:
+        except (OSError, AttributeError):
             pass
 
     def __enter__(self) -> "PostSRSd":
