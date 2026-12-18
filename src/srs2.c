@@ -277,14 +277,8 @@ const char* SRS_HASH_BASECHARS =
 static void srs_hash_create_v(srs_t* srs, size_t idx, char* buf, size_t nargs,
                               va_list ap)
 {
-#ifdef USE_OPENSSL
-    HMAC_CTX ctx;
-    int srshashlen;
-    char srshash[EVP_MAX_MD_SIZE + 1];
-#else
     srs_hmac_ctx_t ctx;
     char srshash[SHA_DIGESTSIZE + 1];
-#endif
     char* secret;
     char* data;
     size_t remaining;
@@ -294,12 +288,7 @@ static void srs_hash_create_v(srs_t* srs, size_t idx, char* buf, size_t nargs,
 
     secret = srs->secrets[idx];
 
-#ifdef USE_OPENSSL
-    HMAC_CTX_init(&ctx);
-    HMAC_Init(&ctx, secret, strlen(secret), EVP_sha1());
-#else
     srs_hmac_init(&ctx, secret, strlen(secret));
-#endif
 
     for (i = 0; i < nargs; i++)
     {
@@ -312,24 +301,14 @@ static void srs_hash_create_v(srs_t* srs, size_t idx, char* buf, size_t nargs,
                 remaining < sizeof(lcbuf) ? remaining : sizeof(lcbuf);
             for (j = 0; j < n; j++)
                 lcbuf[j] = tolower((unsigned char)data[j]);
-#ifdef USE_OPENSSL
-            HMAC_Update(&ctx, lcbuf, n);
-#else
             srs_hmac_update(&ctx, lcbuf, n);
-#endif
             data += n;
             remaining -= n;
         }
     }
 
-#ifdef USE_OPENSSL
-    HMAC_Final(&ctx, srshash, &srshashlen);
-    HMAC_CTX_cleanup(&ctx);
-    srshash[EVP_MAX_MD_SIZE] = '\0';
-#else
     srs_hmac_fini(&ctx, srshash);
     srshash[SHA_DIGESTSIZE] = '\0';
-#endif
 
     /* A little base64 encoding. Just a little. */
     hp = (unsigned char*)srshash;
