@@ -7,6 +7,14 @@
 Changelog
 #########
 
+2.4.2
+=====
+
+Changed
+-------
+
+* Refactored some code to improve security through defense in depth.
+
 2.4.1
 =====
 
