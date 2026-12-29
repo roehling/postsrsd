@@ -1214,6 +1214,30 @@ bool sandbox_allow_database(sandbox_t* sandbox)
     return true;
 }
 
+bool sandbox_allow_syslog(sandbox_t* sandbox)
+{
+    if (sandbox == NULL)
+        return false;
+#ifdef WITH_SECCOMP
+    scmp_filter_ctx scmp_ctx = (scmp_filter_ctx)sandbox;
+    /* syslog() adds the PID to each message and sends it to the log socket */
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(getpid), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(sendto), 0) < 0)
+        return false;
+    /* syslog() tries to reconnect if the log socket is unavailable. Workers
+       must not open new connections, but losing a log message is no reason to
+       kill them. */
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(socket), 0)
+        < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(connect), 0)
+        < 0)
+        return false;
+#endif
+    return true;
+}
+
 bool sandbox_enable(sandbox_t* sandbox)
 {
     MAYBE_UNUSED(sandbox);

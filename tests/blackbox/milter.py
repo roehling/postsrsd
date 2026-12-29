@@ -71,12 +71,14 @@ def execute_queries(
     ],
     database: Database = Database.NONE,
     socket_family: SocketFamily = SocketFamily.UNIX,
+    use_syslog: bool = False,
 ):
     with PostSRSd(
         postsrsd,
         when=when,
         database=database,
         socket_family=socket_family,
+        use_syslog=use_syslog,
         socket_type=SocketType.MILTER,
     ) as daemon:
         with daemon.connect_stream() as sock_stream:
@@ -629,6 +631,15 @@ if __name__ == "__main__":
             when="1577836860",  # 2020-01-01 00:01:00 UTC
             queries=STATELESS_QUERIES,
             socket_family=socket_family,
+        ):
+            sys.exit(1)
+        # Logging must not violate the sandbox
+        if not execute_queries(
+            sys.argv[1],
+            when="1577836860",  # 2020-01-01 00:01:00 UTC
+            queries=STATELESS_QUERIES,
+            socket_family=socket_family,
+            use_syslog=True,
         ):
             sys.exit(1)
         if sys.argv[2] == "1":

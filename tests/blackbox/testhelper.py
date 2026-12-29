@@ -113,6 +113,7 @@ class PostSRSd:
         socket_family: SocketFamily = SocketFamily.UNIX,
         socket_type: SocketType = SocketType.SOCKETMAP,
         use_file_watch: bool = False,
+        use_syslog: bool = False,
     ):
         self._executable = executable
         self._when = when
@@ -146,6 +147,7 @@ class PostSRSd:
                 f.write(
                     f'domains-file = "{self._tmpdir_path / "postsrsd.domains"}"\n'
                     f'domains-file-watch = {"on" if use_file_watch else "off"}\n'
+                    f'syslog = {"on" if use_syslog else "off"}\n'
                     "keep-alive = 1\n"
                     "milter-recipient-limit = 5\n"
                     'chroot-dir = ""\n'
