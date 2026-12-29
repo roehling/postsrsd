@@ -1104,6 +1104,16 @@ sandbox_t* sandbox_init(void)
         goto fail;
     if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(munmap), 0) < 0)
         goto fail;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(mremap), 0) < 0)
+        goto fail;
+    /* Variants of the above on 32-bit architectures */
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(mmap2), 1,
+                         SCMP_A2(SCMP_CMP_MASKED_EQ, PROT_EXEC, 0))
+        < 0)
+        goto fail;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(clock_gettime64), 0)
+        < 0)
+        goto fail;
 #    ifdef __SANITIZE_ADDRESS__
     /* These syscalls are used by the Address Sanitizer */
     if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(sigaltstack), 0)
@@ -1198,8 +1208,34 @@ bool sandbox_allow_database(sandbox_t* sandbox)
         return false;
     if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(unlink), 0) < 0)
         return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(unlinkat), 0) < 0)
+        return false;
+    /* SQLite truncates the database if it rolls back a left-over journal */
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(ftruncate), 0) < 0)
+        return false;
+    /* Variants of the above on 32-bit architectures */
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(fcntl64), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(fstat64), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(fstatat64), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(ftruncate64), 0)
+        < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(geteuid32), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(_llseek), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(stat64), 0) < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ALLOW, SCMP_SYS(statx), 0) < 0)
+        return false;
     /* SQLite calls fchown if it detects that it is run as root */
     if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(fchown), 0)
+        < 0)
+        return false;
+    if (seccomp_rule_add(scmp_ctx, SCMP_ACT_ERRNO(EPERM), SCMP_SYS(fchown32), 0)
         < 0)
         return false;
 #    endif
