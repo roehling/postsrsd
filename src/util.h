@@ -139,6 +139,7 @@ typedef struct sandbox sandbox_t;
 
 sandbox_t* sandbox_init(void);
 bool sandbox_allow_database(sandbox_t* sandbox);
+bool sandbox_allow_syslog(sandbox_t* sandbox);
 bool sandbox_enable(sandbox_t* sandbox);
 void sandbox_release(sandbox_t* sandbox);
 

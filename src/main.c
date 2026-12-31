@@ -705,6 +705,14 @@ static bool setup_state(int argc, char** argv, postsrsd_t* state)
                 }
             }
         }
+        if (new_state.sandbox != NULL && cfg_getbool(new_state.cfg, "syslog"))
+        {
+            if (!sandbox_allow_syslog(new_state.sandbox))
+            {
+                sandbox_release(new_state.sandbox);
+                new_state.sandbox = NULL;
+            }
+        }
         if (new_state.sandbox == NULL)
             log_warn("seccomp sandbox is unavailable");
     }
