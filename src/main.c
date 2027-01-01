@@ -656,8 +656,8 @@ static bool config_changed_str(cfg_t* old_cfg, cfg_t* new_cfg, const char* name)
 static bool setup_state(int argc, char** argv, postsrsd_t* state)
 {
     postsrsd_t new_state;
-    bool socketmap_rollback = false;
-    bool milter_rollback = false;
+    bool socketmap_rollback_needed = false;
+    bool milter_rollback_needed = false;
     init_state(&new_state);
     new_state.cfg = config_from_commandline(argc, argv);
     if (new_state.cfg == NULL)
@@ -735,7 +735,7 @@ static bool setup_state(int argc, char** argv, postsrsd_t* state)
            rolled back if a configuration error occurs later. */
         new_state.socketmap = state->socketmap;
         state->socketmap = NULL;
-        socketmap_rollback = true;
+        socketmap_rollback_needed = true;
     }
     if (config_changed_str(state->cfg, new_state.cfg, "milter"))
     {
@@ -752,7 +752,7 @@ static bool setup_state(int argc, char** argv, postsrsd_t* state)
         /* Same logic applies as with socketmap */
         new_state.milter = state->milter;
         state->milter = NULL;
-        milter_rollback = true;
+        milter_rollback_needed = true;
     }
     /* If we reached this point, the new configuration is valid, so we commit */
     finalize_state(state);
@@ -762,17 +762,21 @@ static bool setup_state(int argc, char** argv, postsrsd_t* state)
 fail:
     /* If a configuration error occurs and the daemon was configured already, we
        want to keep the old functional configuration. */
-    if (cfg_getbool(state->cfg, "syslog"))
-        log_enable_syslog();
-    else
-        log_disable_syslog();
-    log_set_verbosity(cfg_getbool(state->cfg, "debug") ? LogDebug : LogInfo);
-    if (socketmap_rollback)
+    if (state->cfg != NULL)
+    {
+        if (cfg_getbool(state->cfg, "syslog"))
+            log_enable_syslog();
+        else
+            log_disable_syslog();
+        log_set_verbosity(cfg_getbool(state->cfg, "debug") ? LogDebug
+                                                           : LogInfo);
+    }
+    if (socketmap_rollback_needed)
     {
         state->socketmap = new_state.socketmap;
         new_state.socketmap = NULL;
     }
-    if (milter_rollback)
+    if (milter_rollback_needed)
     {
         state->milter = new_state.milter;
         new_state.milter = NULL;
